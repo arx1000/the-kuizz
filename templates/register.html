@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Inscription{% endblock %}
+
+{% block content %}
+<div class="narrow">
+    <h2>Créer un compte</h2>
+    <p class="muted">
+        Un jeu de clés RSA 3072 bits et un certificat X.509 signé par l'AC locale sont
+        générés automatiquement. La clé privée est stockée chiffrée (AES-256-GCM).
+    </p>
+
+    <form method="POST" class="card form" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="username">Nom d'utilisateur</label>
+        <input type="text" id="username" name="username" value="{{ username or '' }}"
+               required minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\-]{3,32}">
+
+        <label for="email">Adresse e-mail</label>
+        <input type="email" id="email" name="email" value="{{ email or '' }}" required maxlength="120">
+
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" name="password" required minlength="12">
+        <p class="hint">Au moins 12 caractères, avec 3 types parmi : minuscules, majuscules,
+           chiffres, symboles. Ne doit contenir ni le nom d'utilisateur ni l'e-mail.</p>
+
+        <label for="confirm">Confirmer le mot de passe</label>
+        <input type="password" id="confirm" name="confirm" required minlength="12">
+
+        <button type="submit" class="btn btn-primary">Créer mon compte</button>
+        <p class="hint">Déjà inscrit ? <a href="{{ url_for('login') }}">Se connecter</a></p>
+    </form>
+</div>
+{% endblock %}

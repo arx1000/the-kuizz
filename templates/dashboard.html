@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<h2>Bonjour {{ current_user.username }}</h2>
+
+<section class="card">
+    <div class="card-head">
+        <h3>Mes fichiers</h3>
+        <a class="btn btn-primary" href="{{ url_for('upload') }}">Déposer un fichier</a>
+    </div>
+
+    {% if user_files %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fichier</th>
+                    <th>Taille</th>
+                    <th>Déposé le</th>
+                    <th>Partages</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in user_files %}
+                <tr>
+                    <td>{{ file.original_filename }}</td>
+                    <td>{{ (file.file_size / 1024) | round(1) }} Ko</td>
+                    <td>{{ file.uploaded_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>
+                        {% if file.shares %}
+                            {% for share in file.shares %}{{ share.shared_with_user.username }}{% if not loop.last %}, {% endif %}{% endfor %}
+                        {% else %}
+                            <span class="muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions-cell">
+                        <a class="btn btn-sm" href="{{ url_for('share_file', file_id=file.id) }}">Partager</a>
+                        <a class="btn btn-sm" href="{{ url_for('verify_file', file_id=file.id) }}">Vérifier</a>
+                        <a class="btn btn-sm btn-primary" href="{{ url_for('download_file', file_id=file.id) }}">Télécharger</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="muted">Aucun fichier déposé pour le moment.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h3>Fichiers partagés avec moi</h3>
+    {% if shared_files %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fichier</th>
+                    <th>Propriétaire</th>
+                    <th>Partagé le</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for share in shared_files %}
+                <tr>
+                    <td>{{ share.file.original_filename }}</td>
+                    <td>{{ share.file.owner.username }}</td>
+                    <td>{{ share.shared_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td class="actions-cell">
+                        <a class="btn btn-sm" href="{{ url_for('verify_file', file_id=share.file.id) }}">Vérifier</a>
+                        <a class="btn btn-sm btn-primary" href="{{ url_for('download_file', file_id=share.file.id) }}">Télécharger</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="muted">Aucun fichier ne vous a été partagé.</p>
+    {% endif %}
+</section>
+{% endblock %}

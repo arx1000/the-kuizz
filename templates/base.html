@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SecureShare{% endblock %} — Partage sécurisé</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="wrap topbar-inner">
+            <a class="brand" href="{{ url_for('index') }}">🔒 SecureShare</a>
+            <nav class="nav">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('dashboard') }}">Tableau de bord</a>
+                    <a href="{{ url_for('upload') }}">Déposer</a>
+                    <a href="{{ url_for('audit_logs') }}">Journal</a>
+                    <a href="{{ url_for('ca_management') }}">PKI</a>
+                    <form method="POST" action="{{ url_for('logout') }}" class="inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="link-btn">Déconnexion ({{ current_user.username }})</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Connexion</a>
+                    <a href="{{ url_for('register') }}">Inscription</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="wrap">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flashes">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="wrap footer">
+        <p>Projet Sécurité Informatique — GLSI 3 · Flask · SQLite · cryptography · 100 % local</p>
+        <p class="muted">AES-256-GCM · RSA-3072 · RSA-PSS/SHA-256 · PKI X.509 locale · Argon2id</p>
+    </footer>
+</body>
+</html>

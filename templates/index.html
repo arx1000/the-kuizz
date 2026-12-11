@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Accueil{% endblock %}
+
+{% block content %}
+<section class="hero card">
+    <h1>Partage de fichiers chiffré de bout en bout</h1>
+    <p class="lead">
+        Déposez un contrat, une facture ou un document confidentiel : il est chiffré
+        (AES-256-GCM), signé (RSA-PSS), puis partagé uniquement avec les personnes
+        que vous autorisez. Chaque téléchargement est vérifié avant d'être servi.
+    </p>
+    <div class="actions">
+        {% if current_user.is_authenticated %}
+            <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Aller au tableau de bord</a>
+            <a class="btn" href="{{ url_for('upload') }}">Déposer un fichier</a>
+        {% else %}
+            <a class="btn btn-primary" href="{{ url_for('register') }}">Créer un compte</a>
+            <a class="btn" href="{{ url_for('login') }}">Se connecter</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="grid-3">
+    <div class="card">
+        <h3>Confidentialité</h3>
+        <p>Chaque fichier reçoit sa propre clé AES-256 et un nonce GCM de 96 bits,
+           jamais réutilisé. La clé est enveloppée en RSA-OAEP/SHA-256 pour chaque
+           destinataire.</p>
+    </div>
+    <div class="card">
+        <h3>Intégrité &amp; origine</h3>
+        <p>L'empreinte SHA-256 est signée en RSA-PSS par le déposant. Le certificat
+           X.509 émis par l'AC locale prouve l'identité du signataire
+           (non-répudiation).</p>
+    </div>
+    <div class="card">
+        <h3>Traçabilité</h3>
+        <p>Toutes les actions (dépôt, partage, téléchargement, vérification, refus)
+           sont journalisées dans un journal d'audit chaîné et infalsifiable.</p>
+    </div>
+</section>
+
+<section class="card">
+    <h3>Scénario de démonstration</h3>
+    <ol class="steps">
+        <li><strong>Alice</strong> dépose <code>contrat.pdf</code> — chiffré et signé côté serveur.</li>
+        <li><strong>Alice</strong> partage le fichier avec <strong>Bob</strong> — la clé AES est
+            enveloppée avec la clé publique de Bob.</li>
+        <li><strong>Bob</strong> télécharge : déchiffrement, contrôle du tag GCM, SHA-256,
+            certificat et signature. Le fichier n'est servi que si tout est valide.</li>
+        <li>Si le fichier chiffré est altéré sur le disque, le téléchargement est bloqué
+            et l'événement <code>FILE_TAMPERED</code> est journalisé.</li>
+    </ol>
+</section>
+{% endblock %}

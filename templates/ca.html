@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}PKI locale{% endblock %}
+
+{% block content %}
+<h2>PKI locale — autorité de certification</h2>
+
+<section class="card">
+    <div class="card-head">
+        <h3>AC racine</h3>
+        <a class="btn" href="{{ url_for('download_ca_certificate') }}">Télécharger le certificat AC</a>
+    </div>
+    <ul class="kv">
+        <li><span>Sujet</span><code>{{ ca_info.subject }}</code></li>
+        <li><span>Numéro de série</span><code>{{ ca_info.serial }}</code></li>
+        <li><span>Validité</span><code>{{ ca_info.not_before.strftime('%d/%m/%Y') }} → {{ ca_info.not_after.strftime('%d/%m/%Y') }}</code></li>
+        <li><span>Empreinte SHA-256</span><code>{{ ca_info.fingerprint }}</code></li>
+    </ul>
+    <p class="muted">La clé privée de l'AC est chiffrée avec la clé maître (AES-256-GCM)
+       et n'est jamais exposée par l'application.</p>
+</section>
+
+<section class="card">
+    <h3>Certificats utilisateurs</h3>
+    {% if certificates %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Utilisateur</th>
+                    <th>Numéro de série</th>
+                    <th>Validité</th>
+                    <th>État</th>
+                    <th>Empreinte SHA-256</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in certificates %}
+                <tr>
+                    <td>{{ item.user.username }}</td>
+                    <td><code>{{ item.serial }}</code></td>
+                    <td>{{ item.not_before.strftime('%d/%m/%Y') }} → {{ item.not_after.strftime('%d/%m/%Y') }}</td>
+                    <td>
+                        {% if item.expired %}
+                            <span class="badge badge-danger">Expiré</span>
+                        {% else %}
+                            <span class="badge badge-ok">Valide</span>
+                        {% endif %}
+                    </td>
+                    <td class="fingerprint"><code>{{ item.fingerprint }}</code></td>
+                    <td>
+                        <a class="btn btn-sm"
+                           href="{{ url_for('download_certificate', user_id=item.user.id) }}">PEM</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="muted">Aucun certificat émis.</p>
+    {% endif %}
+</section>
+{% endblock %}

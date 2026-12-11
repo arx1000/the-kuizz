@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Déposer un fichier{% endblock %}
+
+{% block content %}
+<div class="narrow">
+    <h2>Déposer un fichier</h2>
+
+    <form method="POST" enctype="multipart/form-data" class="card form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="file">Fichier à chiffrer et signer</label>
+        <input type="file" id="file" name="file" required
+               accept=".txt,.pdf,.png,.jpg,.jpeg,.gif,.docx,.xlsx">
+        <p class="hint">
+            Types acceptés : txt, pdf, png, jpg, jpeg, gif, docx, xlsx (16 Mo max).
+            Le contenu réel est contrôlé (signature binaire), pas seulement l'extension.
+        </p>
+
+        <button type="submit" class="btn btn-primary">Chiffrer, signer et déposer</button>
+        <a class="btn" href="{{ url_for('dashboard') }}">Annuler</a>
+    </form>
+
+    <div class="card info">
+        <h4>Traitement appliqué</h4>
+        <ol class="steps">
+            <li>Empreinte SHA-256 calculée sur le fichier en clair.</li>
+            <li>Signature RSA-PSS de l'empreinte avec votre clé privée.</li>
+            <li>Chiffrement AES-256-GCM avec une clé et un nonce uniques.</li>
+            <li>La clé AES est enveloppée en RSA-OAEP pour votre clé publique.</li>
+            <li>Seul le chiffré est écrit sur disque, sous un nom aléatoire (UUID4).</li>
+        </ol>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Partager un fichier{% endblock %}
+
+{% block content %}
+<h2>Partager « {{ file.original_filename }} »</h2>
+
+<div class="two-col">
+    <section class="card">
+        <h3>Nouveau partage</h3>
+        <form method="POST" class="form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="username">Destinataire</label>
+            <select id="username" name="username" required>
+                <option value="">Sélectionner un utilisateur…</option>
+                {% for user in users %}
+                <option value="{{ user.username }}">{{ user.username }} ({{ user.email }})</option>
+                {% endfor %}
+            </select>
+            <p class="hint">La clé AES du fichier sera enveloppée avec la clé publique du
+               destinataire (lecture seule).</p>
+
+            <button type="submit" class="btn btn-primary">Partager</button>
+            <a class="btn" href="{{ url_for('dashboard') }}">Retour</a>
+        </form>
+    </section>
+
+    <section class="card">
+        <h3>Partages actifs</h3>
+        {% if shares %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Utilisateur</th><th>Depuis</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for share in shares %}
+                    <tr>
+                        <td>{{ share.shared_with_user.username }}</td>
+                        <td>{{ share.shared_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('revoke_share', file_id=file.id, share_id=share.id) }}"
+                                  class="inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-danger">Révoquer</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="muted">Ce fichier n'est partagé avec personne.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

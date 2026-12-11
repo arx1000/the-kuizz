@@ -1,0 +1,19 @@
+# Données d'exécution : jamais versionnées
+secrets/*
+!secrets/.gitkeep
+keys/*
+!keys/.gitkeep
+certs/*
+!certs/.gitkeep
+instance/*
+!instance/.gitkeep
+uploads/*
+!uploads/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.vercel/

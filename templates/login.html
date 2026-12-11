@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+
+{% block content %}
+<div class="narrow">
+    <h2>Connexion</h2>
+    <p class="muted">5 échecs consécutifs verrouillent temporairement le compte.</p>
+
+    <form method="POST" class="card form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label for="username">Nom d'utilisateur ou e-mail</label>
+        <input type="text" id="username" name="username" required autofocus maxlength="120">
+
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" name="password" required>
+
+        <button type="submit" class="btn btn-primary">Se connecter</button>
+        <p class="hint">Pas encore de compte ? <a href="{{ url_for('register') }}">S'inscrire</a></p>
+    </form>
+</div>
+{% endblock %}

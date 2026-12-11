@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Journal d'audit{% endblock %}
+
+{% block content %}
+<h2>Journal d'audit</h2>
+
+{% if scope == 'all' %}
+<div class="card">
+    <div class="card-head">
+        <h3>Intégrité du journal</h3>
+        {% if chain_ok %}
+            <span class="badge badge-ok">Chaîne valide — {{ chain_count }} entrées</span>
+        {% else %}
+            <span class="badge badge-danger">Chaîne compromise à l'entrée {{ chain_count + 1 }}</span>
+        {% endif %}
+    </div>
+    <p class="muted">Chaque entrée contient le hash de la précédente : toute suppression ou
+       modification casse la chaîne et devient détectable.</p>
+</div>
+{% endif %}
+
+<section class="card">
+    <div class="card-head">
+        <h3>{{ 'Toutes les entrées' if scope == 'all' else 'Mes actions' }}</h3>
+        <span class="muted">
+            {% if scope == 'all' %}Vue administrateur{% else %}Vue utilisateur{% endif %}
+        </span>
+    </div>
+
+    {% if logs %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Horodatage (UTC)</th>
+                    <th>Utilisateur</th>
+                    <th>Action</th>
+                    <th>Détails</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.timestamp.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                    <td>{{ log.user.username if log.user else 'Anonyme' }}</td>
+                    <td><code>{{ log.action }}</code></td>
+                    <td class="details">{{ log.details or '' }}</td>
+                    <td>{{ log.ip_address or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="muted">Aucune entrée.</p>
+    {% endif %}
+</section>
+{% endblock %}

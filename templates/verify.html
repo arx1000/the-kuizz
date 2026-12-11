@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Vérification{% endblock %}
+
+{% block content %}
+<h2>Vérification de « {{ file.original_filename }} »</h2>
+
+<div class="card">
+    <div class="card-head">
+        <h3>Rapport de contrôle</h3>
+        {% if results.overall_ok %}
+            <span class="badge badge-ok">Fichier authentique</span>
+        {% elif blocked %}
+            <span class="badge badge-danger">Téléchargement bloqué</span>
+        {% else %}
+            <span class="badge badge-warn">Anomalie détectée</span>
+        {% endif %}
+    </div>
+
+    <ul class="checks">
+        <li>
+            <span>Fichier chiffré présent sur le disque</span>
+            <strong class="{{ 'ok' if results.file_exists else 'ko' }}">
+                {{ 'Oui' if results.file_exists else 'Non' }}
+            </strong>
+        </li>
+        <li>
+            <span>Déchiffrement authentifié (tag GCM)</span>
+            <strong class="{{ 'ok' if results.gcm_ok else 'ko' }}">
+                {{ 'Valide' if results.gcm_ok else 'Échec' }}
+            </strong>
+        </li>
+        <li>
+            <span>Empreinte SHA-256 identique à la référence</span>
+            <strong class="{{ 'ok' if results.hash_match else 'ko' }}">
+                {{ 'Oui' if results.hash_match else 'Non' }}
+            </strong>
+        </li>
+        <li>
+            <span>Signature RSA-PSS valide</span>
+            <strong class="{{ 'ok' if results.signature_valid else 'ko' }}">
+                {{ 'Valide' if results.signature_valid else 'Invalide ou absente' }}
+            </strong>
+        </li>
+        <li>
+            <span>Certificat X.509 du signataire</span>
+            <strong class="{{ 'ok' if results.certificate_ok else 'ko' }}">
+                {{ 'Valide' if results.certificate_ok else (results.certificate_reason or 'Non vérifié') }}
+            </strong>
+        </li>
+    </ul>
+
+    {% if results.decrypt_error %}
+        <div class="alert alert-danger">{{ results.decrypt_error }}</div>
+    {% endif %}
+
+    <div class="hashes">
+        <p><strong>Empreinte de référence :</strong><br><code>{{ results.hash_stored }}</code></p>
+        {% if results.hash_recomputed %}
+        <p><strong>Empreinte recalculée :</strong><br><code>{{ results.hash_recomputed }}</code></p>
+        {% endif %}
+    </div>
+</div>
+
+{% if results.certificate %}
+<section class="card">
+    <h3>Certificat du signataire</h3>
+    <ul class="kv">
+        <li><span>Sujet</span><code>{{ results.certificate.subject }}</code></li>
+        <li><span>Émetteur</span><code>{{ results.certificate.issuer }}</code></li>
+        <li><span>Numéro de série</span><code>{{ results.certificate.serial }}</code></li>
+        <li><span>Validité</span><code>{{ results.certificate.not_before.strftime('%d/%m/%Y') }} → {{ results.certificate.not_after.strftime('%d/%m/%Y') }}</code></li>
+        <li><span>Empreinte SHA-256</span><code>{{ results.certificate.fingerprint }}</code></li>
+    </ul>
+</section>
+{% endif %}
+
+<div class="two-col">
+    <section class="card">
+        <h3>Télécharger</h3>
+        {% if results.overall_ok %}
+            <p>Le fichier sera déchiffré et servi après les mêmes contrôles.</p>
+            <a class="btn btn-primary" href="{{ url_for('download_file', file_id=file.id) }}">Télécharger le fichier</a>
+        {% else %}
+            <p class="muted">Le téléchargement reste bloqué tant que les contrôles ne passent pas.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h3>Vérification locale</h3>
+        <p>Comparez un fichier de votre machine à la référence de la plateforme (SHA-256).</p>
+        <form method="POST" enctype="multipart/form-data"
+              action="{{ url_for('verify_local', file_id=file.id) }}" class="form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="file" name="file" required>
+            <button type="submit" class="btn">Comparer</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

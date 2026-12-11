@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Vérification locale{% endblock %}
+
+{% block content %}
+<div class="narrow">
+    <h2>Vérification locale</h2>
+    <p>Comparaison du fichier fourni avec la référence de « {{ file.original_filename }} ».</p>
+
+    <div class="card">
+        {% if matches %}
+            <span class="badge badge-ok">Fichier identique</span>
+            <p>L'empreinte SHA-256 du fichier local correspond à celle enregistrée au dépôt.</p>
+        {% else %}
+            <span class="badge badge-danger">Fichier différent</span>
+            <p>L'empreinte SHA-256 du fichier local ne correspond pas : le fichier a été
+               modifié ou ne correspond pas au document déposé.</p>
+        {% endif %}
+
+        <div class="hashes">
+            <p><strong>Empreinte du fichier local :</strong><br><code>{{ local_hash }}</code></p>
+            <p><strong>Empreinte de référence :</strong><br><code>{{ stored_hash }}</code></p>
+        </div>
+    </div>
+
+    <a class="btn" href="{{ url_for('verify_file', file_id=file.id) }}">Retour à la vérification</a>
+</div>
+{% endblock %}
