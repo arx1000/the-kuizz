@@ -1,0 +1,6 @@
+.git
+.env.local
+.env*.local
+.vercel
+__pycache__
+*.pyc
